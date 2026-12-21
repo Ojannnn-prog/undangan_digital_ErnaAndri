@@ -1,26 +1,200 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-royal-plum: #240b3b;
+  --bg-deep-amethyst: #4c1d95;
+  --bg-velvet-violet: #3b1266;
+  --accent-violet: #7c3aed;
+  --accent-orchid: #a855f7;
+  --soft-lavender: #e9d5ff;
+  --orchid-mist: #faf5ff;
+  --pearl-ivory: #ffffff;
+  --champagne-gold: #ffffff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-script: var(--font-great-vibes), cursive;
+  --color-plum: var(--bg-royal-plum);
+  --color-amethyst: var(--bg-deep-amethyst);
+  --color-violet-accent: var(--accent-violet);
+  --color-lavender: var(--soft-lavender);
+  --color-orchid: var(--orchid-mist);
+  --color-ivory: var(--pearl-ivory);
+  --color-gold: var(--champagne-gold);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-royal-plum);
+  color: var(--orchid-mist);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: radial-gradient(circle at top, #5b21b6 0%, #3b1266 52%, #240b3b 100%);
+  color: var(--orchid-mist);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-script-royal {
+  font-family: var(--font-script);
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.glass-violet {
+  background: linear-gradient(
+    145deg,
+    rgba(91, 33, 182, 0.72) 0%,
+    rgba(46, 16, 82, 0.88) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 18px 45px rgba(24, 6, 48, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.glass-white-violet {
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(245, 238, 255, 0.96) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(196, 181, 253, 0.7);
+  box-shadow: 0 18px 42px rgba(28, 7, 54, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-light-orchid {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(243, 232, 255, 0.92) 100%
+  );
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  box-shadow: 0 14px 36px rgba(36, 11, 59, 0.22);
+}
+
+/* --- Motion Art Keyframes (Inspired by Living Diorama Choreography) --- */
+
+@keyframes swayLeft {
+  0%, 100% {
+    transform: rotateZ(-2.2deg) translateY(0px);
+  }
+  50% {
+    transform: rotateZ(2.2deg) translateY(-3px);
+  }
+}
+
+@keyframes swayRight {
+  0%, 100% {
+    transform: rotateZ(2.2deg) translateY(-2px);
+  }
+  50% {
+    transform: rotateZ(-2.2deg) translateY(2px);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.03);
+  }
+}
+
+@keyframes wingFlapLeft {
+  0%, 100% {
+    transform: rotateY(8deg) scaleX(1);
+  }
+  50% {
+    transform: rotateY(58deg) scaleX(0.42);
+  }
+}
+
+@keyframes wingFlapRight {
+  0%, 100% {
+    transform: rotateY(-8deg) scaleX(1);
+  }
+  50% {
+    transform: rotateY(-58deg) scaleX(0.42);
+  }
+}
+
+@keyframes discSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseAura {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes shimmerButton {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-sway-left-slow {
+  animation: swayLeft 3.6s ease-in-out infinite;
+}
+
+.animate-sway-right-slow {
+  animation: swayRight 4.2s ease-in-out infinite;
+}
+
+.animate-sway-fast {
+  animation: swayLeft 3.1s ease-in-out infinite;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 5.5s ease-in-out infinite;
+}
+
+.animate-disc-spin {
+  animation: discSpin 9s linear infinite;
+}
+
+.animate-pulse-aura {
+  animation: pulseAura 4s ease-in-out infinite;
+}
+
+/* Custom subtle scrollbars for desktop split-screen right viewport */
+.violet-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.violet-scroll::-webkit-scrollbar-track {
+  background: rgba(30, 11, 43, 0.8);
+}
+
+.violet-scroll::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.45);
+  border-radius: 9999px;
 }

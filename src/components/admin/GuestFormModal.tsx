@@ -1,0 +1,224 @@
+"use client";
+
+import React, { useState } from "react";
+import { Save, X } from "lucide-react";
+import type { GuestRecord } from "@/db/schema";
+
+interface GuestFormModalProps {
+  open: boolean;
+  editingGuest: GuestRecord | null;
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+const GROUP_PRESETS = [
+  "Keluarga Mempelai Wanita",
+  "Keluarga Mempelai Pria",
+  "Sahabat & Rekan",
+  "VIP",
+  "Tamu Undangan",
+];
+
+export function GuestFormModal({
+  open,
+  editingGuest,
+  onClose,
+  onSaved,
+}: GuestFormModalProps) {
+  const [name, setName] = useState(editingGuest?.name ?? "");
+  const [phone, setPhone] = useState(editingGuest?.phone ?? "");
+  const [groupName, setGroupName] = useState(
+    editingGuest?.groupName ?? "Tamu Undangan"
+  );
+  const [tableNumber, setTableNumber] = useState(
+    editingGuest?.tableNumber ?? ""
+  );
+  const [seatNumber, setSeatNumber] = useState(editingGuest?.seatNumber ?? "");
+  const [notes, setNotes] = useState(editingGuest?.notes ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+
+    try {
+      const url = editingGuest
+        ? `/api/admin/guests/${editingGuest.id}`
+        : "/api/admin/guests";
+      const method = editingGuest ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          phone,
+          groupName,
+          tableNumber,
+          seatNumber,
+          notes,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(data.error ?? "Gagal menyimpan data tamu.");
+        return;
+      }
+      onSaved();
+      onClose();
+    } catch {
+      setError("Koneksi terganggu. Silakan coba kembali.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="glass-violet relative w-full max-w-lg rounded-3xl p-6 sm:p-7"
+      >
+        <div className="flex items-start justify-between">
+          <div>
+            <h3 className="font-serif-editorial text-2xl font-semibold text-white">
+              {editingGuest ? "Edit Data Tamu" : "Tambah Tamu Undangan"}
+            </h3>
+            <p className="mt-1 text-xs text-purple-200/75">
+              Nomor HP otomatis dinormalisasi ke format WhatsApp (`628...`).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full bg-purple-900/70 p-2 text-purple-100 hover:bg-purple-800 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-purple-200">
+              Nama Tamu Undangan *
+            </label>
+            <input
+              type="text"
+              required
+              minLength={2}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Bapak Ahmad Fauzi & Ibu"
+              className="w-full rounded-xl border border-purple-300/25 bg-[#150720]/85 px-3.5 py-2.5 text-xs text-white focus:border-white/60 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-purple-200">
+                Nomor Handphone / WhatsApp *
+              </label>
+              <input
+                type="text"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="081234567890"
+                className="w-full rounded-xl border border-purple-300/25 bg-[#150720]/85 px-3.5 py-2.5 text-xs text-white focus:border-white/60 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-purple-200">
+                Grup / Kategori
+              </label>
+              <select
+                value={groupName}
+                onChange={(e) => setGroupName(e.target.value)}
+                className="w-full rounded-xl border border-purple-300/25 bg-[#150720]/85 px-3.5 py-2.5 text-xs text-white focus:border-white/60 focus:outline-none"
+              >
+                {GROUP_PRESETS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-purple-200">
+                Meja (Opsional)
+              </label>
+              <input
+                type="text"
+                value={tableNumber}
+                onChange={(e) => setTableNumber(e.target.value)}
+                placeholder="Violet 01"
+                className="w-full rounded-xl border border-purple-300/25 bg-[#150720]/85 px-3.5 py-2.5 text-xs text-white focus:border-white/60 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-purple-200">
+                Kursi (Opsional)
+              </label>
+              <input
+                type="text"
+                value={seatNumber}
+                onChange={(e) => setSeatNumber(e.target.value)}
+                placeholder="A-01"
+                className="w-full rounded-xl border border-purple-300/25 bg-[#150720]/85 px-3.5 py-2.5 text-xs text-white focus:border-white/60 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-purple-200">
+              Catatan Tambahan (Opsional)
+            </label>
+            <input
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Contoh: Tamu VIP keluarga Sumedang"
+              className="w-full rounded-xl border border-purple-300/25 bg-[#150720]/85 px-3.5 py-2.5 text-xs text-white focus:border-white/60 focus:outline-none"
+            />
+          </div>
+
+          {error && (
+            <p className="rounded-xl border border-rose-400/35 bg-rose-950/60 px-3.5 py-2 text-xs text-rose-200">
+              {error}
+            </p>
+          )}
+
+          <div className="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-purple-300/25 px-5 py-2 text-xs text-purple-200 hover:bg-purple-900/60 cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-6 py-2 text-xs font-bold text-[#4C1D95] shadow-lg hover:bg-purple-50 disabled:opacity-60 cursor-pointer"
+            >
+              <Save className="h-3.5 w-3.5 text-[#5B21B6]" />
+              <span>{saving ? "Menyimpan..." : "Simpan Tamu"}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
