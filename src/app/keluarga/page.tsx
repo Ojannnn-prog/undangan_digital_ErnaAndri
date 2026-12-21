@@ -14,6 +14,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Dashboard Mempelai & Keluarga — Erna & Andri",
+  description: "Portal pengelolaan tamu undangan & statistik internal.",
+  openGraph: {
+    title: "Dashboard Mempelai & Keluarga — Erna & Andri",
+    description: "Portal pengelolaan tamu undangan & statistik internal.",
+  },
   robots: {
     index: false,
     follow: false,

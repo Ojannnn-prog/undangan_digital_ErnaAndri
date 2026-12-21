@@ -116,18 +116,47 @@ export async function generateMetadata({
   searchParams: SearchParamsPromise;
 }): Promise<Metadata> {
   const sp = await searchParams;
-  const guest = resolveGuestFromSearch(
-    extractGuestParam(sp),
-    VIOLET_PAPILLON_DUMMY
-  );
+  const rawName = extractGuestParam(sp);
+  const guest = resolveGuestFromSearch(rawName, VIOLET_PAPILLON_DUMMY);
+  const hasNamedGuest = Boolean(rawName && rawName.trim().length > 0);
+
+  const pageTitle = hasNamedGuest
+    ? `Undangan Pernikahan ${VIOLET_PAPILLON_DUMMY.coupleDisplayTitle} — Untuk ${guest.name}`
+    : `The Wedding of ${VIOLET_PAPILLON_DUMMY.coupleDisplayTitle} — Undangan Pernikahan`;
+
+  const ogDescription = hasNamedGuest
+    ? `Assalamu'alaikum Wr. Wb. Kepada Yth. ${guest.name}, kami mengundang Anda menghadiri pernikahan Erna Yuningsih, S.Pd. & Andri Mulyadi • ${VIOLET_PAPILLON_DUMMY.eventDateLabel} di Sumedang.`
+    : `Assalamu'alaikum Wr. Wb. Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i menghadiri pernikahan Erna Yuningsih, S.Pd. & Andri Mulyadi • ${VIOLET_PAPILLON_DUMMY.eventDateLabel} di Sumedang.`;
+
+  const canonicalUrl = hasNamedGuest
+    ? `/?to=${encodeURIComponent(rawName!.trim())}`
+    : "/";
 
   return {
-    title: `${VIOLET_PAPILLON_DUMMY.coupleDisplayTitle} — Undangan untuk ${guest.name}`,
-    description: `Kepada Yth. ${guest.name}, kami mengundang Anda menghadiri pernikahan ${VIOLET_PAPILLON_DUMMY.coupleDisplayTitle} (${VIOLET_PAPILLON_DUMMY.eventDateLabel}).`,
+    title: pageTitle,
+    description: ogDescription,
     openGraph: {
-      title: `The Wedding of ${VIOLET_PAPILLON_DUMMY.coupleDisplayTitle}`,
-      description: `Undangan khusus untuk ${guest.name} • ${VIOLET_PAPILLON_DUMMY.eventDateLabel}`,
-      images: [VIOLET_PAPILLON_DUMMY.heroImageSrc],
+      type: "website",
+      locale: "id_ID",
+      siteName: `Undangan Pernikahan ${VIOLET_PAPILLON_DUMMY.coupleDisplayTitle}`,
+      url: canonicalUrl,
+      title: pageTitle,
+      description: ogDescription,
+      images: [
+        {
+          url: "/assets/images/og-cover.jpg",
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: `Undangan Pernikahan ${VIOLET_PAPILLON_DUMMY.coupleDisplayTitle}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description: ogDescription,
+      images: ["/assets/images/og-cover.jpg"],
     },
   };
 }

@@ -9,6 +9,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Portal Keluarga — Erna & Andri",
+  description: "Akses internal khusus mempelai & keluarga.",
+  openGraph: {
+    title: "Portal Keluarga — Erna & Andri",
+    description: "Akses internal khusus mempelai & keluarga.",
+  },
   robots: {
     index: false,
     follow: false,
