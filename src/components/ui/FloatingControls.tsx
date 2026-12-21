@@ -9,7 +9,6 @@ import {
   Gift,
   Heart,
   Home,
-  Images,
   MessageCircleHeart,
   Pause,
   Play,
@@ -30,7 +29,6 @@ const NAV_ITEMS = [
   { href: "#home", label: "Home", Icon: Home },
   { href: "#bride", label: "Mempelai", Icon: Heart },
   { href: "#schedule", label: "Acara", Icon: Calendar },
-  { href: "#gallery", label: "Galeri", Icon: Images },
   { href: "#gift", label: "Kado", Icon: Gift },
   { href: "#wish", label: "Ucapan", Icon: MessageCircleHeart },
 ];
@@ -47,11 +45,16 @@ export function FloatingControls({
   const [autoScroll, setAutoScroll] = useState(false);
   const pauseUntilRef = useRef<number>(0);
 
-  // Smooth auto-scroll engine with automatic user-touch/wheel pause
+  // Smooth auto-scroll engine with sub-pixel accumulator & instant scrollBy
+  // (bypasses CSS `scroll-behavior: smooth` which otherwise cancels rAF scroll steps)
   useEffect(() => {
     if (!autoScroll) return;
 
     let rafId = 0;
+    let lastTime = performance.now();
+    let carryPx = 0;
+    const SPEED_PX_PER_SEC = 48;
+
     const pauseBriefly = () => {
       pauseUntilRef.current = Date.now() + 1800;
     };
@@ -59,7 +62,10 @@ export function FloatingControls({
     window.addEventListener("wheel", pauseBriefly, { passive: true });
     window.addEventListener("touchstart", pauseBriefly, { passive: true });
 
-    const step = () => {
+    const step = (now: number) => {
+      const dt = Math.min(0.1, (now - lastTime) / 1000);
+      lastTime = now;
+
       const activeEl = document.activeElement;
       const isTyping =
         activeEl instanceof HTMLInputElement ||
@@ -67,11 +73,20 @@ export function FloatingControls({
         activeEl instanceof HTMLSelectElement;
 
       if (!isTyping && Date.now() >= pauseUntilRef.current) {
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 4) {
+        const docHeight = Math.max(
+          document.body.scrollHeight,
+          document.documentElement.scrollHeight
+        );
+        if (window.innerHeight + window.scrollY >= docHeight - 4) {
           setAutoScroll(false);
           return;
         }
-        window.scrollBy(0, 0.8);
+        carryPx += SPEED_PX_PER_SEC * dt;
+        const wholePx = Math.floor(carryPx);
+        if (wholePx >= 1) {
+          carryPx -= wholePx;
+          window.scrollBy({ top: wholePx, behavior: "instant" as ScrollBehavior });
+        }
       }
       rafId = window.requestAnimationFrame(step);
     };

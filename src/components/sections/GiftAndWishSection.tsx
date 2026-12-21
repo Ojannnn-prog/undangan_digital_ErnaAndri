@@ -124,22 +124,22 @@ export function GiftAndWishSection({
 
   return (
     <>
-      {/* Wedding Gift / Amplop Digital (Aksen Latar Putih Elegan) */}
+      {/* Wedding Gift / Amplop Digital */}
       <DioramaFrame
         id="gift"
-        variant="light"
+        variant="royal"
         showTopCorners
-        perchedButterfly={{ position: "top-right", palette: "amethyst" }}
+        perchedButterfly={{ position: "top-right", palette: "gold-violet" }}
       >
         <div className="text-center">
-          <p className="text-[11px] font-semibold tracking-[0.3em] text-[#6D28D9] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.3em] text-purple-100/90 uppercase">
             Tanda Kasih
           </p>
-          <h2 className="mt-2 font-script-royal text-4xl text-[#4C1D95]">
+          <h2 className="mt-2 font-script-royal text-4xl text-white">
             Wedding Gift
           </h2>
-          <VioletDivider tone="on-light" />
-          <p className="mt-2 text-xs leading-relaxed text-[#3B0764]/85">
+          <VioletDivider tone="on-dark" />
+          <p className="mt-2 text-xs leading-relaxed text-purple-100/90">
             Doa restu Anda merupakan karunia terindah bagi kami. Namun jika memberi
             adalah ungkapan tanda kasih, Anda dapat menggunakan fitur di bawah ini.
           </p>
@@ -152,8 +152,8 @@ export function GiftAndWishSection({
             onClick={() => setGiftTab(giftTab === "amplop" ? "none" : "amplop")}
             className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition cursor-pointer ${
               giftTab === "amplop"
-                ? "bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] text-white shadow-lg"
-                : "border border-purple-200 bg-white text-[#4C1D95] shadow-sm"
+                ? "bg-white text-[#4C1D95] shadow-lg"
+                : "border border-white/35 bg-purple-900/60 text-white"
             }`}
           >
             <Gift className="h-4 w-4" />
@@ -165,8 +165,8 @@ export function GiftAndWishSection({
             onClick={() => setGiftTab(giftTab === "kado" ? "none" : "kado")}
             className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition cursor-pointer ${
               giftTab === "kado"
-                ? "bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] text-white shadow-lg"
-                : "border border-purple-200 bg-white text-[#4C1D95] shadow-sm"
+                ? "bg-white text-[#4C1D95] shadow-lg"
+                : "border border-white/35 bg-purple-900/60 text-white"
             }`}
           >
             <Package className="h-4 w-4" />
@@ -268,41 +268,41 @@ export function GiftAndWishSection({
         </AnimatePresence>
       </DioramaFrame>
 
-      {/* RSVP & Ucapan Doa */}
+      {/* RSVP & Ucapan Doa (Aksen Latar Putih Elegan) */}
       <DioramaFrame
         id="wish"
-        variant="dark"
+        variant="light"
         showTopCorners
         showBottomCorners
-        perchedButterfly={{ position: "top-left", palette: "lavender" }}
+        perchedButterfly={{ position: "top-left", palette: "amethyst" }}
       >
         <div className="text-center">
-          <p className="text-[11px] font-semibold tracking-[0.3em] text-purple-100/90 uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.3em] text-[#6D28D9] uppercase">
             RSVP &amp; Wishes
           </p>
-          <h2 className="mt-2 font-script-royal text-4xl text-white">
+          <h2 className="mt-2 font-script-royal text-4xl text-[#4C1D95]">
             Ucapan &amp; Doa
           </h2>
-          <VioletDivider />
+          <VioletDivider tone="on-light" />
         </div>
 
         {/* Attendance Summary Cards */}
         <div className="mt-5 grid grid-cols-3 gap-2.5 text-center">
-          <div className="rounded-2xl border border-white/30 bg-white/95 py-2.5 shadow-sm">
-            <p className="text-lg font-bold text-[#4C1D95]">{counts.hadir}</p>
-            <p className="text-[10px] font-semibold tracking-wider text-[#6D28D9] uppercase">
+          <div className="rounded-2xl border border-purple-300 bg-[#4C1D95] py-2.5 shadow-sm">
+            <p className="text-lg font-bold text-white">{counts.hadir}</p>
+            <p className="text-[10px] font-semibold tracking-wider text-purple-100 uppercase">
               Hadir
             </p>
           </div>
-          <div className="rounded-2xl border border-white/25 bg-purple-900/60 py-2.5">
-            <p className="text-lg font-bold text-white">{counts.tidak_hadir}</p>
-            <p className="text-[10px] tracking-wider text-purple-100/85 uppercase">
+          <div className="rounded-2xl border border-purple-200 bg-white py-2.5 shadow-sm">
+            <p className="text-lg font-bold text-[#4C1D95]">{counts.tidak_hadir}</p>
+            <p className="text-[10px] font-semibold tracking-wider text-[#6D28D9] uppercase">
               Tidak Hadir
             </p>
           </div>
-          <div className="rounded-2xl border border-white/25 bg-purple-900/60 py-2.5">
-            <p className="text-lg font-bold text-purple-100">{counts.masih_ragu}</p>
-            <p className="text-[10px] tracking-wider text-purple-100/85 uppercase">
+          <div className="rounded-2xl border border-purple-200 bg-white py-2.5 shadow-sm">
+            <p className="text-lg font-bold text-[#4C1D95]">{counts.masih_ragu}</p>
+            <p className="text-[10px] font-semibold tracking-wider text-[#6D28D9] uppercase">
               Masih Ragu
             </p>
           </div>

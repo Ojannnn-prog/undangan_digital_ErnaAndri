@@ -41,21 +41,21 @@ export function IgStoryAndClosingSection({
 
   return (
     <>
-      {/* Instagram Story Template Generator (Aksen Latar Putih Elegan) */}
+      {/* Instagram Story Template Generator */}
       <DioramaFrame
         id="ig-story"
-        variant="light"
+        variant="orchid"
         showTopCorners
-        perchedButterfly={{ position: "top-right", palette: "amethyst" }}
+        perchedButterfly={{ position: "top-right", palette: "gold-violet" }}
       >
         <div className="text-center">
-          <div className="mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#5B21B6] to-[#7C3AED] text-white shadow-md">
+          <div className="mx-auto mb-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#5B21B6] shadow-md">
             <InstagramIcon className="h-5 w-5" />
           </div>
-          <h2 className="font-script-royal text-4xl text-[#4C1D95]">
+          <h2 className="font-script-royal text-4xl text-white">
             Instagram Story
           </h2>
-          <p className="mt-1.5 text-xs text-[#3B0764]/85">
+          <p className="mt-1.5 text-xs text-purple-100/90">
             Tulis ucapan singkat lalu unduh kartu template 9:16 untuk dibagikan di
             Instagram Story Anda!
           </p>
@@ -116,9 +116,9 @@ export function IgStoryAndClosingSection({
             type="button"
             onClick={handleDownloadStory}
             disabled={downloading}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#5B21B6] to-[#7C3AED] py-3 text-xs font-semibold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-xs font-semibold text-[#4C1D95] shadow-lg transition hover:bg-purple-50 disabled:opacity-60 cursor-pointer"
           >
-            <Download className="h-4 w-4 text-white" />
+            <Download className="h-4 w-4 text-[#5B21B6]" />
             <span>
               {downloading
                 ? "Menyiapkan Gambar..."
@@ -128,41 +128,41 @@ export function IgStoryAndClosingSection({
         </div>
       </DioramaFrame>
 
-      {/* Closing Section */}
+      {/* Closing Section (Aksen Latar Putih Elegan) */}
       <DioramaFrame
         id="closing"
-        variant="dark"
+        variant="light"
         showTopCorners
         showBottomCorners
-        perchedButterfly={{ position: "bottom-right", palette: "lavender" }}
+        perchedButterfly={{ position: "bottom-right", palette: "amethyst" }}
         className="pb-28"
       >
-        <div className="glass-white-violet rounded-3xl px-6 py-8 text-center text-[#2E104D]">
+        <div className="glass-violet rounded-3xl px-6 py-8 text-center text-white shadow-2xl">
           <div className="mx-auto mb-3 flex justify-center">
-            <VioletButterflySvg size={50} palette="amethyst" flapDuration={1.3} />
+            <VioletButterflySvg size={50} palette="gold-violet" flapDuration={1.3} />
           </div>
 
-          <p className="text-xs leading-relaxed text-[#3B0764]/90">
+          <p className="text-xs leading-relaxed text-purple-100/95">
             {data.closingMessage}
           </p>
 
-          <VioletDivider className="my-4" />
+          <VioletDivider tone="on-dark" className="my-4" />
 
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-[#6D28D9] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-purple-100/90 uppercase">
             Kami Yang Berbahagia
           </p>
-          <h2 className="mt-2 font-script-royal text-4xl text-[#4C1D95]">
+          <h2 className="mt-2 font-script-royal text-4xl text-white">
             {data.coupleDisplayTitle}
           </h2>
 
-          <div className="mt-4 space-y-1 text-[11px] font-medium text-[#3B0764]/85">
+          <div className="mt-4 space-y-1 text-[11px] font-medium text-purple-100/90">
             {data.invitedByFamilies.map((fam) => (
               <p key={fam}>{fam}</p>
             ))}
           </div>
         </div>
 
-        <footer className="mt-8 text-center text-[11px] text-purple-100/80">
+        <footer className="mt-8 text-center text-[11px] font-medium text-[#4C1D95]/85">
           <p>{data.coupleDisplayTitle}</p>
         </footer>
       </DioramaFrame>

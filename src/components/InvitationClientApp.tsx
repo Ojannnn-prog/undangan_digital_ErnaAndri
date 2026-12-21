@@ -10,7 +10,6 @@ import { EventSection } from "@/components/sections/EventSection";
 import { GiftAndWishSection } from "@/components/sections/GiftAndWishSection";
 import { HeroAndQuoteSection } from "@/components/sections/HeroAndQuoteSection";
 import { IgStoryAndClosingSection } from "@/components/sections/IgStoryAndClosingSection";
-import { StoryAndGallerySection } from "@/components/sections/StoryAndGallerySection";
 import { FloatingControls } from "@/components/ui/FloatingControls";
 import type {
   AudioTrack,
@@ -237,7 +236,6 @@ export function InvitationClientApp({
         <HeroAndQuoteSection data={data} guestName={guest.name} />
         <CoupleSection data={data} />
         <EventSection data={data} />
-        <StoryAndGallerySection data={data} />
         <GiftAndWishSection data={data} guestName={guest.name} />
         <IgStoryAndClosingSection data={data} />
       </SplitLayout>
