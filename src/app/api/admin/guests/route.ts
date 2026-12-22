@@ -5,7 +5,11 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { guests, invitationSettings, rsvpWishes } from "@/db/schema";
 import { requireFamilySession } from "@/lib/auth";
-import { normalizeIndonesianPhone, slugifyGuestName } from "@/lib/phone";
+import {
+  normalizeIndonesianPhone,
+  normalizeTargetUrl,
+  slugifyGuestName,
+} from "@/lib/phone";
 import {
   DEFAULT_WA_CAPTION_TEMPLATE,
   WA_TEMPLATE_SETTING_KEY,
@@ -13,7 +17,9 @@ import {
 
 const createGuestSchema = z.object({
   name: z.string().trim().min(2, "Nama tamu minimal 2 karakter").max(100),
-  phone: z.string().trim().min(6, "Nomor HP wajib diisi").max(30),
+  targetType: z.enum(["phone", "link"]).optional().default("phone"),
+  phone: z.string().trim().max(30).optional().default(""),
+  targetUrl: z.string().trim().max(500).optional().default(""),
   groupName: z.string().trim().max(60).optional(),
   tableNumber: z.string().trim().max(30).optional(),
   seatNumber: z.string().trim().max(30).optional(),
@@ -88,12 +94,27 @@ export async function POST(request: Request) {
     );
   }
 
-  const phoneCheck = normalizeIndonesianPhone(parsed.data.phone);
-  if (!phoneCheck.valid) {
-    return NextResponse.json(
-      { error: phoneCheck.error ?? "Nomor HP tidak valid." },
-      { status: 400 }
-    );
+  let normalizedPhone = "";
+  let normalizedUrl: string | null = null;
+
+  if (parsed.data.targetType === "link") {
+    const urlCheck = normalizeTargetUrl(parsed.data.targetUrl);
+    if (!urlCheck.valid) {
+      return NextResponse.json(
+        { error: urlCheck.error ?? "Tautan grup tidak valid." },
+        { status: 400 }
+      );
+    }
+    normalizedUrl = urlCheck.normalized;
+  } else {
+    const phoneCheck = normalizeIndonesianPhone(parsed.data.phone);
+    if (!phoneCheck.valid) {
+      return NextResponse.json(
+        { error: phoneCheck.error ?? "Nomor HP tidak valid." },
+        { status: 400 }
+      );
+    }
+    normalizedPhone = phoneCheck.normalized;
   }
 
   try {
@@ -103,7 +124,9 @@ export async function POST(request: Request) {
       .values({
         name: parsed.data.name,
         slug: slugifyGuestName(parsed.data.name) || "tamu",
-        phone: phoneCheck.normalized,
+        phone: normalizedPhone,
+        targetType: parsed.data.targetType,
+        targetUrl: normalizedUrl,
         groupName: parsed.data.groupName || "Tamu Undangan",
         tableNumber: parsed.data.tableNumber || null,
         seatNumber: parsed.data.seatNumber || null,

@@ -4,11 +4,17 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { guests } from "@/db/schema";
 import { requireFamilySession } from "@/lib/auth";
-import { normalizeIndonesianPhone, slugifyGuestName } from "@/lib/phone";
+import {
+  normalizeIndonesianPhone,
+  normalizeTargetUrl,
+  slugifyGuestName,
+} from "@/lib/phone";
 
 const patchGuestSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
-  phone: z.string().trim().min(6).max(30).optional(),
+  targetType: z.enum(["phone", "link"]).optional(),
+  phone: z.string().trim().max(30).optional(),
+  targetUrl: z.string().trim().max(500).nullable().optional(),
   groupName: z.string().trim().max(60).optional(),
   tableNumber: z.string().trim().max(30).nullable().optional(),
   seatNumber: z.string().trim().max(30).nullable().optional(),
@@ -56,15 +62,54 @@ export async function PATCH(
     updateData.slug = slugifyGuestName(parsed.data.name) || "tamu";
   }
 
-  if (parsed.data.phone !== undefined) {
-    const phoneCheck = normalizeIndonesianPhone(parsed.data.phone);
+  if (parsed.data.targetType === "link") {
+    const urlCheck = normalizeTargetUrl(parsed.data.targetUrl ?? "");
+    if (!urlCheck.valid) {
+      return NextResponse.json(
+        { error: urlCheck.error ?? "Tautan grup tidak valid." },
+        { status: 400 }
+      );
+    }
+    updateData.targetType = "link";
+    updateData.targetUrl = urlCheck.normalized;
+    updateData.phone = "";
+  } else if (parsed.data.targetType === "phone") {
+    const phoneCheck = normalizeIndonesianPhone(parsed.data.phone ?? "");
     if (!phoneCheck.valid) {
       return NextResponse.json(
         { error: phoneCheck.error ?? "Nomor HP tidak valid." },
         { status: 400 }
       );
     }
+    updateData.targetType = "phone";
     updateData.phone = phoneCheck.normalized;
+    updateData.targetUrl = null;
+  } else {
+    if (parsed.data.phone !== undefined) {
+      const phoneCheck = normalizeIndonesianPhone(parsed.data.phone);
+      if (!phoneCheck.valid) {
+        return NextResponse.json(
+          { error: phoneCheck.error ?? "Nomor HP tidak valid." },
+          { status: 400 }
+        );
+      }
+      updateData.phone = phoneCheck.normalized;
+    }
+
+    if (parsed.data.targetUrl !== undefined) {
+      if (parsed.data.targetUrl) {
+        const urlCheck = normalizeTargetUrl(parsed.data.targetUrl);
+        if (!urlCheck.valid) {
+          return NextResponse.json(
+            { error: urlCheck.error ?? "Tautan grup tidak valid." },
+            { status: 400 }
+          );
+        }
+        updateData.targetUrl = urlCheck.normalized;
+      } else {
+        updateData.targetUrl = null;
+      }
+    }
   }
 
   if (parsed.data.groupName !== undefined) {

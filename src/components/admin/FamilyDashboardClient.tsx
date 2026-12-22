@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   FileSpreadsheet,
+  Link2,
   LogOut,
   MessageSquareHeart,
   Pencil,
@@ -22,7 +23,13 @@ import * as XLSX from "xlsx";
 import { VioletButterflySvg } from "@/components/motion/ButterflyFlight";
 import { WisteriaCornerSpray } from "@/components/motion/FloralOrnaments";
 import type { GuestRecord, RsvpWishRecord } from "@/db/schema";
-import { buildWaInviteUrl, formatPhoneDisplay } from "@/lib/phone";
+import {
+  buildWaGroupOrTargetUrl,
+  buildWaInviteUrl,
+  buildWaPickerInviteUrl,
+  formatPhoneDisplay,
+  formatTargetUrlDisplay,
+} from "@/lib/phone";
 import { renderWaCaption } from "@/lib/wa-template";
 import { DashboardCharts } from "./DashboardCharts";
 import {
@@ -72,6 +79,7 @@ export function FamilyDashboardClient({
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [waNotice, setWaNotice] = useState<string | null>(null);
 
   const refreshData = async () => {
     try {
@@ -105,6 +113,7 @@ export function FamilyDashboardClient({
         q &&
         !g.name.toLowerCase().includes(q) &&
         !g.phone.includes(q) &&
+        !(g.targetUrl ?? "").toLowerCase().includes(q) &&
         !(g.groupName ?? "").toLowerCase().includes(q)
       ) {
         return false;
@@ -183,11 +192,42 @@ export function FamilyDashboardClient({
     }
   };
 
+  const showWaNotice = (msg: string) => {
+    setWaNotice(msg);
+    window.setTimeout(() => {
+      setWaNotice((prev) => (prev === msg ? null : prev));
+    }, 5500);
+  };
+
+  const handleGroupSend = async (
+    guest: GuestRecord,
+    caption: string,
+    shouldAutoCopy: boolean
+  ) => {
+    if (shouldAutoCopy) {
+      try {
+        await navigator.clipboard.writeText(caption);
+        showWaNotice(
+          `Teks undangan untuk "${guest.name}" otomatis disalin ke clipboard. Tinggal Tempel (Paste / Ctrl+V) di chat grup WhatsApp!`
+        );
+      } catch {
+        showWaNotice(
+          `Tautan grup "${guest.name}" dibuka. Salin template pesan bila diperlukan.`
+        );
+      }
+    }
+    if (!guest.waSent) {
+      void handleToggleWaStatus(guest, true);
+    }
+  };
+
   const handleExport = (format: "xlsx" | "csv") => {
     const exportData = filteredGuests.map((g, idx) => ({
       No: idx + 1,
       "Nama Tamu": g.name,
+      "Tipe Target": g.targetType === "link" ? "Link Grup / Tautan" : "Nomor WA",
       "No HP": g.phone,
+      "Link Grup / Tautan": g.targetUrl ?? "",
       Grup: g.groupName,
       Meja: g.tableNumber ?? "",
       Kursi: g.seatNumber ?? "",
@@ -204,7 +244,9 @@ export function FamilyDashboardClient({
     sheet["!cols"] = [
       { wch: 5 },
       { wch: 26 },
+      { wch: 20 },
       { wch: 16 },
+      { wch: 42 },
       { wch: 24 },
       { wch: 12 },
       { wch: 10 },
@@ -360,7 +402,7 @@ export function FamilyDashboardClient({
                   className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-xs font-bold text-[#4C1D95] shadow-lg hover:bg-purple-50 cursor-pointer"
                 >
                   <Plus className="h-4 w-4 text-[#5B21B6]" />
-                  <span>Tambah Tamu</span>
+                  <span>Tambah Tamu / Grup</span>
                 </button>
 
                 <button
@@ -471,12 +513,25 @@ export function FamilyDashboardClient({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari nama atau no HP..."
+                    placeholder="Cari nama, no HP, atau tautan..."
                     className="w-full rounded-xl border border-purple-300/25 bg-[#150720]/85 py-2 pr-3 pl-9 text-xs text-white placeholder-purple-300/45 focus:border-white/60 focus:outline-none sm:w-56"
                   />
                 </div>
               </div>
             </div>
+
+            {waNotice && (
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-emerald-400/35 bg-emerald-950/60 px-4 py-2.5 text-xs text-emerald-100">
+                <span>{waNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setWaNotice(null)}
+                  className="shrink-0 text-[11px] font-semibold text-emerald-200 underline hover:text-white cursor-pointer"
+                >
+                  Tutup
+                </button>
+              </div>
+            )}
 
             {/* Guest Table */}
             <div className="mt-5 overflow-x-auto rounded-2xl border border-purple-300/15">
@@ -492,7 +547,7 @@ export function FamilyDashboardClient({
                       />
                     </th>
                     <th className="px-3 py-3">Nama Tamu &amp; Grup</th>
-                    <th className="px-3 py-3">No. WhatsApp</th>
+                    <th className="px-3 py-3">No. WA / Tautan Grup</th>
                     <th className="px-3 py-3">Meja / Kursi</th>
                     <th className="px-3 py-3">Status Pengiriman</th>
                     <th className="px-3 py-3 text-right">Aksi &amp; Kirim WA</th>
@@ -512,6 +567,19 @@ export function FamilyDashboardClient({
                     filteredGuests.map((guest) => {
                       const isChecked = selectedIds.includes(guest.id);
                       const isBusy = busyId === guest.id;
+                      const isLinkTarget =
+                        guest.targetType === "link" && Boolean(guest.targetUrl);
+                      const captionText = renderWaCaption(
+                        waTemplate,
+                        guest.name,
+                        getPersonalLink(guest.name)
+                      );
+                      const groupTarget = isLinkTarget
+                        ? buildWaGroupOrTargetUrl(
+                            guest.targetUrl ?? "",
+                            captionText
+                          )
+                        : null;
                       return (
                         <tr
                           key={guest.id}
@@ -541,7 +609,22 @@ export function FamilyDashboardClient({
                             </p>
                           </td>
                           <td className="px-3 py-3 font-mono whitespace-nowrap text-purple-100">
-                            {formatPhoneDisplay(guest.phone)}
+                            {isLinkTarget ? (
+                              <div className="flex flex-col gap-1">
+                                <span className="inline-flex w-fit items-center gap-1 rounded-full border border-purple-300/35 bg-purple-800/60 px-2 py-0.5 font-sans text-[10px] font-semibold text-purple-100">
+                                  <Link2 className="h-2.5 w-2.5" />
+                                  Link Grup / Tautan
+                                </span>
+                                <span
+                                  title={guest.targetUrl ?? undefined}
+                                  className="max-w-[190px] truncate text-[11px] text-purple-200/85"
+                                >
+                                  {formatTargetUrlDisplay(guest.targetUrl)}
+                                </span>
+                              </div>
+                            ) : (
+                              formatPhoneDisplay(guest.phone)
+                            )}
                           </td>
                           <td className="px-3 py-3 text-purple-200">
                             {guest.tableNumber || "-"}{" "}
@@ -580,27 +663,60 @@ export function FamilyDashboardClient({
                           </td>
                           <td className="px-3 py-3">
                             <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                              <a
-                                href={buildWaInviteUrl(
-                                  guest.phone,
-                                  renderWaCaption(
-                                    waTemplate,
-                                    guest.name,
-                                    getPersonalLink(guest.name)
-                                  )
-                                )}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => {
-                                  if (!guest.waSent) {
-                                    void handleToggleWaStatus(guest, true);
-                                  }
-                                }}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow hover:brightness-110 cursor-pointer"
-                              >
-                                <Send className="h-3 w-3" />
-                                <span>Kirim WA</span>
-                              </a>
+                              {isLinkTarget && groupTarget ? (
+                                <>
+                                  <a
+                                    href={groupTarget.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() =>
+                                      void handleGroupSend(
+                                        guest,
+                                        captionText,
+                                        groupTarget.shouldAutoCopy
+                                      )
+                                    }
+                                    title={
+                                      groupTarget.shouldAutoCopy
+                                        ? "Buka tautan grup & otomatis salin teks undangan"
+                                        : "Buka tautan WhatsApp dengan teks template terisi"
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow hover:brightness-110 cursor-pointer"
+                                  >
+                                    <Send className="h-3 w-3" />
+                                    <span>Kirim Grup</span>
+                                  </a>
+                                  <a
+                                    href={buildWaPickerInviteUrl(captionText)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => {
+                                      if (!guest.waSent) {
+                                        void handleToggleWaStatus(guest, true);
+                                      }
+                                    }}
+                                    title="Buka pemilih grup WhatsApp dengan teks template langsung terisi"
+                                    className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-950/55 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-200 hover:bg-emerald-900/70 cursor-pointer"
+                                  >
+                                    <span>Picker WA</span>
+                                  </a>
+                                </>
+                              ) : (
+                                <a
+                                  href={buildWaInviteUrl(guest.phone, captionText)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => {
+                                    if (!guest.waSent) {
+                                      void handleToggleWaStatus(guest, true);
+                                    }
+                                  }}
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow hover:brightness-110 cursor-pointer"
+                                >
+                                  <Send className="h-3 w-3" />
+                                  <span>Kirim WA</span>
+                                </a>
+                              )}
 
                               <button
                                 type="button"

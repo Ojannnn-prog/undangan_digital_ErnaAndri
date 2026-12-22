@@ -11,7 +11,9 @@ export const guests = pgTable("guests", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: text("name").notNull(),
   slug: text("slug").notNull(),
-  phone: text("phone").notNull(),
+  phone: text("phone").notNull().default(""),
+  targetType: text("target_type").notNull().default("phone"), // "phone" | "link"
+  targetUrl: text("target_url"),
   groupName: text("group_name").notNull().default("Tamu Undangan"),
   tableNumber: text("table_number"),
   seatNumber: text("seat_number"),

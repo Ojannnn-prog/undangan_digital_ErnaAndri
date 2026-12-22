@@ -3,12 +3,15 @@
 import React, { useState } from "react";
 import { Check, FileSpreadsheet, Upload, X } from "lucide-react";
 import * as XLSX from "xlsx";
-import { normalizeIndonesianPhone } from "@/lib/phone";
+import { normalizeIndonesianPhone, normalizeTargetUrl } from "@/lib/phone";
 
 interface ParsedImportRow {
   name: string;
+  targetType: "phone" | "link";
   phoneRaw: string;
   phoneNormalized: string;
+  targetUrlRaw: string;
+  targetUrlNormalized: string;
   valid: boolean;
   error?: string;
   groupName: string;
@@ -44,6 +47,7 @@ export function downloadTemplateFile(format: "xlsx" | "csv") {
     {
       "Nama Tamu": "Bapak Ahmad Fauzi",
       "No HP": "081234567890",
+      "Link Grup": "",
       Grup: "Keluarga Mempelai Wanita",
       Meja: "VIP 01",
       Kursi: "A-01",
@@ -52,10 +56,20 @@ export function downloadTemplateFile(format: "xlsx" | "csv") {
     {
       "Nama Tamu": "Teh Rina Kartika",
       "No HP": "085798765432",
+      "Link Grup": "",
       Grup: "Sahabat Erna",
       Meja: "Lavender 02",
       Kursi: "B-04",
       Catatan: "",
+    },
+    {
+      "Nama Tamu": "Grup Angkatan 2019",
+      "No HP": "",
+      "Link Grup": "https://chat.whatsapp.com/ContohLinkGrup2019",
+      Grup: "Grup Angkatan & Komunitas",
+      Meja: "",
+      Kursi: "",
+      Catatan: "Kirim ke grup angkatan",
     },
   ];
 
@@ -63,6 +77,7 @@ export function downloadTemplateFile(format: "xlsx" | "csv") {
   worksheet["!cols"] = [
     { wch: 26 },
     { wch: 18 },
+    { wch: 42 },
     { wch: 26 },
     { wch: 14 },
     { wch: 10 },
@@ -127,6 +142,7 @@ export function ExcelImportModal({
             "name",
             "tamu",
             "guestname",
+            "namagrup",
           ]);
           const phoneRaw = pickColumn(r, [
             "nohp",
@@ -141,15 +157,52 @@ export function ExcelImportModal({
             "telepon",
             "telp",
           ]);
+          const targetUrlRaw = pickColumn(r, [
+            "linkgrup",
+            "urlgrup",
+            "tautangrup",
+            "tautan",
+            "link",
+            "url",
+            "targeturl",
+            "wagroup",
+          ]);
+
+          const isLinkRow = !phoneRaw && Boolean(targetUrlRaw);
+          const targetType: "phone" | "link" = isLinkRow ? "link" : "phone";
+
           const groupName =
             pickColumn(r, ["grup", "group", "kategori", "kelompok"]) ||
-            "Tamu Undangan";
+            (isLinkRow ? "Grup Angkatan & Komunitas" : "Tamu Undangan");
           const tableNumber = pickColumn(r, ["meja", "table", "tablenumber"]);
           const seatNumber = pickColumn(r, ["kursi", "seat", "seatnumber"]);
           const notes = pickColumn(r, ["catatan", "notes", "keterangan"]);
 
-          const phoneCheck = normalizeIndonesianPhone(phoneRaw);
           const validName = name.length >= 2;
+
+          if (isLinkRow) {
+            const urlCheck = normalizeTargetUrl(targetUrlRaw);
+            const valid = validName && urlCheck.valid;
+            const error = !validName
+              ? "Nama minimal 2 huruf"
+              : urlCheck.error;
+            return {
+              name,
+              targetType,
+              phoneRaw: "",
+              phoneNormalized: "",
+              targetUrlRaw,
+              targetUrlNormalized: urlCheck.normalized,
+              valid,
+              error,
+              groupName,
+              tableNumber,
+              seatNumber,
+              notes,
+            };
+          }
+
+          const phoneCheck = normalizeIndonesianPhone(phoneRaw);
           const valid = validName && phoneCheck.valid;
           const error = !validName
             ? "Nama minimal 2 huruf"
@@ -157,8 +210,11 @@ export function ExcelImportModal({
 
           return {
             name,
+            targetType,
             phoneRaw,
             phoneNormalized: phoneCheck.normalized,
+            targetUrlRaw: "",
+            targetUrlNormalized: "",
             valid,
             error,
             groupName,
@@ -167,11 +223,11 @@ export function ExcelImportModal({
             notes,
           };
         })
-        .filter((r) => r.name || r.phoneRaw);
+        .filter((r) => r.name || r.phoneRaw || r.targetUrlRaw);
 
       if (parsed.length === 0) {
         setErrorMsg(
-          "Tidak ditemukan baris data. Pastikan menggunakan header 'Nama Tamu' dan 'No HP' sesuai template."
+          "Tidak ditemukan baris data. Pastikan menggunakan header 'Nama Tamu' dan 'No HP' atau 'Link Grup' sesuai template."
         );
         return;
       }
@@ -194,7 +250,9 @@ export function ExcelImportModal({
         body: JSON.stringify({
           rows: validRows.map((r) => ({
             name: r.name,
-            phone: r.phoneNormalized,
+            targetType: r.targetType,
+            phone: r.targetType === "phone" ? r.phoneNormalized : "",
+            targetUrl: r.targetType === "link" ? r.targetUrlNormalized : "",
             groupName: r.groupName,
             tableNumber: r.tableNumber || undefined,
             seatNumber: r.seatNumber || undefined,
@@ -240,11 +298,12 @@ export function ExcelImportModal({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="font-serif-editorial text-2xl font-semibold text-white">
-              Import Tamu Undangan (Excel / CSV)
+              Import Tamu / Grup WA (Excel / CSV)
             </h3>
             <p className="mt-1 text-xs text-purple-200/80">
-              Unduh template terlebih dahulu agar nama kolom langsung cocok saat
-              diimpor. Nomor HP otomatis diubah ke format WhatsApp (`628...`).
+              Unduh template terlebih dahulu. Mendukung kolom{" "}
+              <strong className="text-white">No HP</strong> (pribadi) maupun{" "}
+              <strong className="text-white">Link Grup</strong> (grup WA / tautan).
             </p>
           </div>
           <button
@@ -283,10 +342,12 @@ export function ExcelImportModal({
         <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-purple-300/35 bg-[#150720]/70 px-4 py-7 text-center transition hover:border-white/70">
           <Upload className="h-7 w-7 text-white" />
           <p className="mt-2 text-xs font-semibold text-white">
-            {fileName ? `File dipilih: ${fileName}` : "Pilih file .xlsx atau .csv dari perangkat Anda"}
+            {fileName
+              ? `File dipilih: ${fileName}`
+              : "Pilih file .xlsx atau .csv dari perangkat Anda"}
           </p>
           <p className="mt-1 text-[11px] text-purple-200/70">
-            Kolom wajib: Nama Tamu &amp; No HP
+            Kolom wajib: Nama Tamu + (No HP atau Link Grup)
           </p>
           <input
             type="file"
@@ -320,8 +381,8 @@ export function ExcelImportModal({
               <table className="w-full text-left text-xs">
                 <thead className="sticky top-0 bg-[#2A1040] text-[11px] text-purple-200">
                   <tr>
-                    <th className="px-3 py-2">Nama Tamu</th>
-                    <th className="px-3 py-2">No HP (Normalisasi WA)</th>
+                    <th className="px-3 py-2">Nama Tamu / Grup</th>
+                    <th className="px-3 py-2">Target WA / Tautan</th>
                     <th className="px-3 py-2">Grup</th>
                     <th className="px-3 py-2">Status</th>
                   </tr>
@@ -329,9 +390,17 @@ export function ExcelImportModal({
                 <tbody className="divide-y divide-purple-300/10 bg-[#180925]/90">
                   {rows.slice(0, 50).map((r, idx) => (
                     <tr key={`${r.name}-${idx}`}>
-                      <td className="px-3 py-2 font-medium text-white">{r.name || "-"}</td>
-                      <td className="px-3 py-2 font-mono text-purple-100">
-                        {r.valid ? `+${r.phoneNormalized}` : r.phoneRaw || "-"}
+                      <td className="px-3 py-2 font-medium text-white">
+                        {r.name || "-"}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[11px] text-purple-100">
+                        {r.targetType === "link"
+                          ? r.valid
+                            ? r.targetUrlNormalized
+                            : r.targetUrlRaw || "-"
+                          : r.valid
+                            ? `+${r.phoneNormalized}`
+                            : r.phoneRaw || "-"}
                       </td>
                       <td className="px-3 py-2 text-purple-200">{r.groupName}</td>
                       <td className="px-3 py-2">

@@ -4,11 +4,17 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { guests } from "@/db/schema";
 import { requireFamilySession } from "@/lib/auth";
-import { normalizeIndonesianPhone, slugifyGuestName } from "@/lib/phone";
+import {
+  normalizeIndonesianPhone,
+  normalizeTargetUrl,
+  slugifyGuestName,
+} from "@/lib/phone";
 
 const importRowSchema = z.object({
   name: z.string().trim().min(2).max(100),
-  phone: z.string().trim().min(6).max(30),
+  targetType: z.enum(["phone", "link"]).optional(),
+  phone: z.string().trim().max(30).optional().default(""),
+  targetUrl: z.string().trim().max(500).optional().default(""),
   groupName: z.string().trim().max(60).optional(),
   tableNumber: z.string().trim().max(30).optional(),
   seatNumber: z.string().trim().max(30).optional(),
@@ -54,10 +60,19 @@ export async function POST(request: Request) {
   try {
     const db = getDb();
     const existing = await db
-      .select({ phone: guests.phone, name: guests.name })
+      .select({
+        phone: guests.phone,
+        targetType: guests.targetType,
+        targetUrl: guests.targetUrl,
+        name: guests.name,
+      })
       .from(guests);
     const seenKeys = new Set(
-      existing.map((e) => `${e.name.toLowerCase()}::${e.phone}`)
+      existing.map((e) => {
+        const keyTarget =
+          e.targetType === "link" && e.targetUrl ? e.targetUrl : e.phone;
+        return `${e.name.toLowerCase()}::${keyTarget}`;
+      })
     );
 
     const toInsert: (typeof guests.$inferInsert)[] = [];
@@ -65,6 +80,38 @@ export async function POST(request: Request) {
     let skippedDuplicate = 0;
 
     for (const row of parsed.data.rows) {
+      const isLinkRow =
+        row.targetType === "link" ||
+        (!row.phone.trim() && Boolean(row.targetUrl.trim()));
+
+      if (isLinkRow) {
+        const urlRes = normalizeTargetUrl(row.targetUrl);
+        if (!urlRes.valid) {
+          skippedInvalid += 1;
+          continue;
+        }
+        const dedupeKey = `${row.name.toLowerCase()}::${urlRes.normalized}`;
+        if (seenKeys.has(dedupeKey)) {
+          skippedDuplicate += 1;
+          continue;
+        }
+        seenKeys.add(dedupeKey);
+
+        toInsert.push({
+          name: row.name,
+          slug: slugifyGuestName(row.name) || "tamu",
+          phone: "",
+          targetType: "link",
+          targetUrl: urlRes.normalized,
+          groupName: row.groupName || "Grup Komunitas / Angkatan",
+          tableNumber: row.tableNumber || null,
+          seatNumber: row.seatNumber || null,
+          notes: row.notes || null,
+          qrToken: buildQrToken(row.name),
+        });
+        continue;
+      }
+
       const phoneRes = normalizeIndonesianPhone(row.phone);
       if (!phoneRes.valid) {
         skippedInvalid += 1;
@@ -81,6 +128,8 @@ export async function POST(request: Request) {
         name: row.name,
         slug: slugifyGuestName(row.name) || "tamu",
         phone: phoneRes.normalized,
+        targetType: "phone",
+        targetUrl: null,
         groupName: row.groupName || "Tamu Undangan",
         tableNumber: row.tableNumber || null,
         seatNumber: row.seatNumber || null,
