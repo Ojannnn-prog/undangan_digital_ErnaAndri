@@ -22,8 +22,8 @@ export const VIOLET_PAPILLON_DUMMY: WeddingInvitationData = {
     titlePrefix: "Mempelai Perempuan",
     childOrder: "Putri dari",
     parents: "Bapak Odang Nana Sunandar & Ibu Cicih Suwarsih, A. Ma,Pd.",
-    instagramHandle: "@ernayuningsih",
-    instagramUrl: "https://instagram.com",
+    instagramHandle: "@ernayuni12_",
+    instagramUrl: "https://www.instagram.com/ernayuni12_/",
     portraitSrc: "/assets/images/bride-portrait.jpg",
   },
   groom: {
@@ -32,8 +32,8 @@ export const VIOLET_PAPILLON_DUMMY: WeddingInvitationData = {
     titlePrefix: "Mempelai Laki-laki",
     childOrder: "Putra dari",
     parents: "Bapak Endut Muhtar (Alm) & Ibu Acih",
-    instagramHandle: "@andrimulyadi",
-    instagramUrl: "https://instagram.com",
+    instagramHandle: "@andrimulyadi831",
+    instagramUrl: "https://www.instagram.com/andrimulyadi831/",
     portraitSrc: "/assets/images/groom-portrait.jpg",
   },
   events: [
