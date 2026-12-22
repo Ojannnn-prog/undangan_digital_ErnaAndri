@@ -21,7 +21,7 @@ export const VIOLET_PAPILLON_DUMMY: WeddingInvitationData = {
     fullName: "Erna Yuningsih, S.Pd.",
     titlePrefix: "Mempelai Perempuan",
     childOrder: "Putri dari",
-    parents: "Bapak Odang Nana Sunandar & Ibu Cicih Suwarsih, M.Pd.",
+    parents: "Bapak Odang Nana Sunandar & Ibu Cicih Suwarsih, A. Ma,Pd.",
     instagramHandle: "@ernayuningsih",
     instagramUrl: "https://instagram.com",
     portraitSrc: "/assets/images/bride-portrait.jpg",
@@ -114,7 +114,7 @@ export const VIOLET_PAPILLON_DUMMY: WeddingInvitationData = {
   closingMessage:
     "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu bagi langkah awal kehidupan rumah tangga kami.",
   invitedByFamilies: [
-    "Kel. Bapak Odang Nana Sunandar & Ibu Cicih Suwarsih, M.Pd.",
+    "Kel. Bapak Odang Nana Sunandar & Ibu Cicih Suwarsih, A. Ma,Pd.",
     "Kel. Bapak Endut Muhtar (Alm) & Ibu Acih",
   ],
   defaultGuest: {
